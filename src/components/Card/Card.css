@@ -1,0 +1,23 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;               /* ← карточка занимает всю высоту ячейки grid */
+}
+
+.card img {
+  width: 100%;
+  height: 360px;
+  object-fit: cover;           /* ← картинка обрезается, не растягивается */
+  flex-shrink: 0;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;                /* ← тело растягивается, прижимает кнопку вниз */
+  padding: 14px;
+}
+
+.card-body button {
+  margin-top: auto;            /* ← кнопка всегда внизу */
+}
