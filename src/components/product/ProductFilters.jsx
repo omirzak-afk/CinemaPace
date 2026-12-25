@@ -16,7 +16,7 @@ export default function ProductFilters({ search, onSearchChange, category, onCat
   ];
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '20px' }}>
+    <div className="mb-5 grid gap-x-3 sm:grid-cols-3">
       <Input
         aria-label="Поиск товаров"
         placeholder="Поиск товаров..."

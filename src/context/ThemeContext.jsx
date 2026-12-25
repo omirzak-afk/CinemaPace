@@ -17,8 +17,7 @@ export function ThemeProvider({ children }) {
 
 
   useEffect(() => {
-    document.body.classList.toggle('dark-mode', isDarkMode);
-    document.body.classList.toggle('light-mode', !isDarkMode);
+    document.body.classList.toggle('theme--light', !isDarkMode);
   }, [isDarkMode]);
 
   const toggleTheme = () => setIsDarkMode((prev) => !prev);

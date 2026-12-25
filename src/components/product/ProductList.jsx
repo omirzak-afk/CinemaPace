@@ -3,7 +3,7 @@ import ProductCard from './ProductCard';
 
 const ProductList = React.memo(function ProductList({ products, favoriteIds, onAddToCart, onToggleFavorite }) {
   return (
-    <div className="cp-products">
+    <div className="product-grid">
       {products.map((product) => (
         <ProductCard
           key={product.id}

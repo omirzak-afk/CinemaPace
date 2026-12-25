@@ -19,13 +19,8 @@ import LoginPage from './pages/LoginPage';
 import ProductDetailsPage from './pages/ProductDetailsPage';
 import RegisterPage from './pages/RegisterPage';
 import ProductsPage from './pages/ProductsPage';
-import UsersPage from './pages/UsersPage';
-import UserDetailsPage from './pages/UserDetailsPage';
-import TasksPage from './pages/TasksPage';
-import PatternsPage from './pages/PatternsPage';
-import FormBuilderPage from './pages/FormBuilderPage';
 import NotFoundPage from './pages/NotFoundPage';
-import Lab9Page from './pages/Lab9Page';
+import HooksDemoPage from './pages/HooksDemoPage';
 
 export default function App({ Router = BrowserRouter, routerProps = {} }) {
   return (
@@ -39,7 +34,7 @@ export default function App({ Router = BrowserRouter, routerProps = {} }) {
                   <Route element={<MainLayout />}>
                     <Route path="/" element={<HomePage />} />
                     <Route path="/catalog" element={<CatalogPage />} />
-                    <Route path="/lab9" element={<Lab9Page />} />
+                    <Route path="/hooks-demo" element={<HooksDemoPage />} />
                     <Route path="/movie/:id" element={<MoviePage />} />
                     <Route path="/favorites" element={<FavoritesPage />} />
                     <Route path="/register" element={<RegisterPage />} />
@@ -47,11 +42,6 @@ export default function App({ Router = BrowserRouter, routerProps = {} }) {
                     <Route path="/products/:id" element={<ProductDetailsPage />} />
                     <Route path="/cart" element={<CartPage />} />
                     <Route path="/login" element={<LoginPage />} />
-                    <Route path="/users" element={<UsersPage />} />
-                    <Route path="/users/:id" element={<UserDetailsPage />} />
-                    <Route path="/tasks" element={<TasksPage />} />
-                    <Route path="/patterns" element={<PatternsPage />} />
-                    <Route path="/form-builder" element={<FormBuilderPage />} />
                     <Route
                       path="/profile"
                       element={

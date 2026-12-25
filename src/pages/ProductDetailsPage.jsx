@@ -1,4 +1,3 @@
-import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { fetchProductById } from '../services/api';
 import { useFetch } from '../hooks/useFetch';
@@ -24,26 +23,26 @@ export default function ProductDetailsPage() {
 
   return (
     <div>
-      <Button variant="secondary" onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/products'))} style={{ marginBottom: '20px' }}>
+      <Button variant="secondary" className="mb-5" onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/products'))}>
         ← Назад
       </Button>
 
-      <Card style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '28px' }}>
+      <Card className="grid gap-7 md:grid-cols-2">
         <img
           src={product.thumbnail}
           alt={product.title}
-          style={{ width: '100%', maxHeight: '360px', objectFit: 'cover', borderRadius: '8px', background: '#2a2a2a' }}
+          className="max-h-90 w-full rounded-lg object-cover"
         />
         <div>
-          <span style={{ color: '#e50914', textTransform: 'uppercase', fontSize: '0.85rem', fontWeight: 'bold' }}>
+          <span className="text-sm font-bold text-accent uppercase">
             {product.category}
           </span>
-          <h1 style={{ margin: '8px 0' }}>{product.title}</h1>
-          <p style={{ color: '#f5c518' }}>Рейтинг: ★ {product.rating} • Бренд: {product.brand}</p>
-          <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>{product.description}</p>
-          <h2 style={{ fontSize: '1.8rem', margin: '18px 0' }}>{formatPrice(product.price)}</h2>
+          <h1 className="page__title">{product.title}</h1>
+          <p className="mb-3 text-star">Рейтинг: ★ {product.rating} • Бренд: {product.brand}</p>
+          <p className="leading-relaxed text-secondary">{product.description}</p>
+          <h2 className="my-5 text-3xl">{formatPrice(product.price)}</h2>
 
-          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+          <div className="flex flex-wrap gap-3">
             <Button variant="primary" onClick={() => addToCart(product)}>
               Добавить в корзину
             </Button>

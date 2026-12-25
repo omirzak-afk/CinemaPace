@@ -1,11 +1,15 @@
 import { useState, useEffect } from 'react';
 import Card from '../components/Card/Card';
 import CategoryFilter from '../components/Filters/CategoryFilter';
-import Button from '../components/UI/Button';
+import Button from '../components/common/Button';
+import { Loader } from '../components/common/StatusBlocks';
 import Modal from '../components/UI/Modal';
 import { useFavorites } from '../context/FavoritesContext';
 import { usePurchases } from '../context/PurchaseContext';
+import { useDebounce } from '../hooks/useDebounce';
 import { initialMovies } from '../data/movies';
+
+const DIRECTORS = ['Кристофер Нолан', 'Квентин Тарантино', 'Дэвид Финчер', 'Стивен Спилберг', 'Джеймс Кэмерон'];
 
 export default function CatalogPage() {
   const { favorites, toggleFavorite } = useFavorites();
@@ -14,7 +18,7 @@ export default function CatalogPage() {
   const [movies, setMovies] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const debouncedSearch = useDebounce(searchQuery, 500);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
   const [sortBy, setSortBy] = useState('price-asc');
@@ -25,7 +29,7 @@ export default function CatalogPage() {
   const [toastMessage, setToastMessage] = useState(null);
   const [scrollProgress, setScrollProgress] = useState(0);
 
-  // 1. Первичная загрузка
+  // Первичная загрузка
   useEffect(() => {
     const timer = setTimeout(() => {
       setMovies(initialMovies);
@@ -34,7 +38,7 @@ export default function CatalogPage() {
     return () => clearTimeout(timer);
   }, []);
 
-  // 4. document.title
+  // document.title
   useEffect(() => {
     document.title =
       selectedCategory && selectedCategory !== 'All'
@@ -42,30 +46,19 @@ export default function CatalogPage() {
         : 'Каталог | CinemaPace';
   }, [selectedCategory]);
 
-  // 5. Debounce-поиск
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 500);
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
-
-  // 6. Таймер акции
+  // Таймер акции
   useEffect(() => {
     if (discountTime <= 0) return;
     const interval = setInterval(() => setDiscountTime((p) => p - 1), 1000);
     return () => clearInterval(interval);
   }, [discountTime]);
 
-  // 9. Лог смены категории/страницы
-  useEffect(() => {
-    console.log(`Запрошен список для "${selectedCategory}", стр. ${currentPage}`);
-  }, [selectedCategory, currentPage]);
-
-  // 10. Scroll to top при смене страницы
+  // Scroll to top при смене страницы
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
-  // 11. Escape для закрытия модалки
+  // Escape для закрытия модалки
   useEffect(() => {
     if (!isModalOpen) return;
     const handleKey = (e) => {
@@ -75,20 +68,14 @@ export default function CatalogPage() {
     return () => window.removeEventListener('keydown', handleKey);
   }, [isModalOpen]);
 
-  // 12. Авто-скрытие Toast
+  // Авто-скрытие Toast
   useEffect(() => {
     if (!toastMessage) return;
     const t = setTimeout(() => setToastMessage(null), 3000);
     return () => clearTimeout(t);
   }, [toastMessage]);
 
-  // 13. AbortController
-  useEffect(() => {
-    const controller = new AbortController();
-    return () => controller.abort();
-  }, [debouncedSearch]);
-
-  // 14. Прогресс-бар скролла
+  // Прогресс-бар скролла
   useEffect(() => {
     const handleScroll = () => {
       const total = document.documentElement.scrollHeight - window.innerHeight;
@@ -130,224 +117,153 @@ export default function CatalogPage() {
     setIsModalOpen(false);
   };
 
+  const specs = selectedMovie
+    ? [
+        { label: 'Режиссёр', value: DIRECTORS[selectedMovie.id % 5] },
+        { label: 'Жанр', value: selectedMovie.category },
+        { label: 'Год', value: 2010 + (selectedMovie.id % 15) },
+        { label: 'Длительность', value: `${90 + ((selectedMovie.id * 7) % 90)} мин` },
+      ]
+    : [];
+
   return (
     <>
-      {/* Прогресс-бар */}
-      <div
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          height: '4px',
-          backgroundColor: 'var(--accent)',
-          width: `${scrollProgress}%`,
-          zIndex: 9999,
-          transition: 'width 0.1s',
-        }}
-      />
+      {/* Прогресс-бар: ширина меняется при прокрутке, поэтому она в style */}
+      <div className="fixed top-0 left-0 z-1000 h-1 bg-accent" style={{ width: `${scrollProgress}%` }} />
 
-      {/* Toast */}
       {toastMessage && (
-        <div
-          style={{
-            position: 'fixed',
-            bottom: 20,
-            right: 20,
-            background: 'var(--accent)',
-            color: '#fff',
-            padding: '12px 20px',
-            borderRadius: 8,
-            zIndex: 9999,
-            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
-            fontWeight: 700,
-          }}
-        >
+        <div role="status" className="fixed right-5 bottom-5 z-1000 rounded-lg bg-accent px-5 py-3 font-bold text-white shadow-lg">
           {toastMessage}
         </div>
       )}
 
-      {/* Баннер скидки */}
-      <div
-        style={{
-          background: 'var(--bg-card)',
-          color: 'var(--text-primary)',
-          textAlign: 'center',
-          padding: '10px',
-          fontSize: 14,
-          borderBottom: '1px solid var(--border-color)',
-        }}
-      >
+      <h1 className="page__title">Афиша</h1>
+      <p className="mb-6 rounded-lg border border-line bg-card p-3 text-center text-sm">
         🔥 Скидка 20%! До конца: <strong>{formatTime(discountTime)}</strong>
-      </div>
+      </p>
 
-      {/* Контент */}
-      <div className="main-content">
-        <div className="controls-panel">
-          <input
-            className="search-input"
-            placeholder="Поиск фильма..."
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setCurrentPage(1);
-            }}
-          />
-          <select
-            className="sort-select"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-          >
-            <option value="price-asc">Сначала дешевле</option>
-            <option value="price-desc">Сначала дороже</option>
-            <option value="rating-desc">По рейтингу</option>
-          </select>
-        </div>
-
-        <CategoryFilter
-          categories={['All', 'Фантастика', 'Боевик', 'Драма', 'Комедия']}
-          selectedCategory={selectedCategory}
-          onSelectCategory={(c) => {
-            setSelectedCategory(c);
+      <div className="search-panel">
+        <input
+          className="search-panel__input"
+          placeholder="Поиск фильма..."
+          value={searchQuery}
+          onChange={(e) => {
+            setSearchQuery(e.target.value);
             setCurrentPage(1);
           }}
         />
-
-        {isLoading ? (
-          <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-secondary)' }}>
-            🎬 Загрузка каталога фильмов...
-          </div>
-        ) : (
-          <div className="movies-grid">
-            {currentMovies.map((movie) => (
-              <Card
-                key={movie.id}
-                title={movie.title}
-                description={movie.desc}
-                imageUrl={movie.img}
-                price={movie.price}
-                rating={movie.rating}
-                category={movie.category}
-                isFavorite={favorites.includes(movie.id)}
-                onToggleFavorite={() => {
-                  toggleFavorite(movie.id);
-                  showToast(
-                    favorites.includes(movie.id)
-                      ? 'Удалено из избранного'
-                      : 'Добавлено в избранное!'
-                  );
-                }}
-                onQuickView={() => {
-                  setSelectedMovie(movie);
-                  setQuantity(1);
-                  setIsModalOpen(true);
-                }}
-              />
-            ))}
-          </div>
-        )}
-
-        <div className="pagination">
-          <Button
-            variant="theme"
-            text="← Назад"
-            isDisabled={currentPage === 1}
-            onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-          />
-          <span>
-            Страница {currentPage} из {totalPages}
-          </span>
-          <Button
-            variant="theme"
-            text="Вперёд →"
-            isDisabled={currentPage === totalPages}
-            onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-          />
-        </div>
+        <select
+          className="search-panel__select"
+          aria-label="Сортировка"
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+        >
+          <option value="price-asc">Сначала дешевле</option>
+          <option value="price-desc">Сначала дороже</option>
+          <option value="rating-desc">По рейтингу</option>
+        </select>
       </div>
 
-      {/* Модалка */}
+      <CategoryFilter
+        categories={['All', 'Фантастика', 'Боевик', 'Драма', 'Комедия']}
+        selectedCategory={selectedCategory}
+        onSelectCategory={(c) => {
+          setSelectedCategory(c);
+          setCurrentPage(1);
+        }}
+      />
+
+      {isLoading ? (
+        <Loader text="🎬 Загрузка каталога фильмов..." />
+      ) : (
+        <div className="movie-grid">
+          {currentMovies.map((movie) => (
+            <Card
+              key={movie.id}
+              title={movie.title}
+              imageUrl={movie.img}
+              price={movie.price}
+              rating={movie.rating}
+              category={movie.category}
+              isFavorite={favorites.includes(movie.id)}
+              onToggleFavorite={() => {
+                toggleFavorite(movie.id);
+                showToast(
+                  favorites.includes(movie.id)
+                    ? 'Удалено из избранного'
+                    : 'Добавлено в избранное!'
+                );
+              }}
+              onQuickView={() => {
+                setSelectedMovie(movie);
+                setQuantity(1);
+                setIsModalOpen(true);
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      <div className="my-9 flex flex-wrap items-center justify-center gap-4 text-sm text-secondary">
+        <Button variant="secondary" disabled={currentPage === 1} onClick={() => setCurrentPage(currentPage - 1)}>
+          ← Назад
+        </Button>
+        <span>Страница {currentPage} из {totalPages}</span>
+        <Button variant="secondary" disabled={currentPage === totalPages} onClick={() => setCurrentPage(currentPage + 1)}>
+          Вперёд →
+        </Button>
+      </div>
+
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
         {selectedMovie && (
-          <div className="movie-modal">
-            <div className="movie-modal-header">
-              <img
-                src={selectedMovie.img}
-                alt={selectedMovie.title}
-                className="movie-modal-poster"
-              />
-              <div className="movie-modal-headline">
-                <span className="category-badge">{selectedMovie.category}</span>
-                <h2>{selectedMovie.title}</h2>
-
-                <div className="movie-modal-rating">
-                  ⭐ <strong>{selectedMovie.rating}</strong>
-                  <span className="movie-modal-dot">•</span>
+          <div className="movie-details">
+            <div className="movie-details__header">
+              <img src={selectedMovie.img} alt={selectedMovie.title} className="movie-details__poster" />
+              <div className="movie-details__info">
+                <span className="badge self-start">{selectedMovie.category}</span>
+                <h2 className="movie-details__title">{selectedMovie.title}</h2>
+                <div className="movie-details__meta">
+                  ⭐ <strong className="movie-details__rating">{selectedMovie.rating}</strong>
+                  <span>•</span>
                   <span>{2010 + (selectedMovie.id % 15)}</span>
-                  <span className="movie-modal-dot">•</span>
+                  <span>•</span>
                   <span>{90 + ((selectedMovie.id * 7) % 90)} мин</span>
                 </div>
-
-                <p className="movie-modal-desc">{selectedMovie.desc}</p>
+                <p className="movie-details__text">{selectedMovie.desc}</p>
               </div>
             </div>
 
-            <div className="movie-modal-specs">
-              <div className="movie-spec">
-                <span className="spec-label">Режиссёр</span>
-                <span className="spec-value">
-                  {[
-                    'Кристофер Нолан',
-                    'Квентин Тарантино',
-                    'Дэвид Финчер',
-                    'Стивен Спилберг',
-                    'Джеймс Кэмерон',
-                  ][selectedMovie.id % 5]}
-                </span>
-              </div>
-              <div className="movie-spec">
-                <span className="spec-label">Жанр</span>
-                <span className="spec-value">{selectedMovie.category}</span>
-              </div>
-              <div className="movie-spec">
-                <span className="spec-label">Год</span>
-                <span className="spec-value">{2010 + (selectedMovie.id % 15)}</span>
-              </div>
-              <div className="movie-spec">
-                <span className="spec-label">Длительность</span>
-                <span className="spec-value">
-                  {90 + ((selectedMovie.id * 7) % 90)} мин
-                </span>
-              </div>
+            <div className="movie-details__specs">
+              {specs.map((spec) => (
+                <div className="movie-details__spec" key={spec.label}>
+                  <span className="movie-details__label">{spec.label}</span>
+                  <span className="movie-details__value">{spec.value}</span>
+                </div>
+              ))}
             </div>
 
-            <div className="movie-modal-price-block">
-              <div className="movie-modal-price">
-                <div>
-                  <div className="price-old">
-                    {Math.round(selectedMovie.price * 1.25)} ₸
-                  </div>
-                  <div className="price-current">
-                    {selectedMovie.price} ₸
-                    <span className="price-badge">−20%</span>
-                  </div>
+            <div className="movie-details__order">
+              <div>
+                <div className="movie-details__old-price">{Math.round(selectedMovie.price * 1.25)} ₸</div>
+                <div className="movie-details__price">
+                  {selectedMovie.price} ₸
+                  <span className="movie-details__discount">−20%</span>
                 </div>
               </div>
 
-              <div className="quantity-control">
-                <button onClick={() => setQuantity((q) => Math.max(1, q - 1))}>−</button>
+              <div className="quantity">
+                <button className="quantity__button" onClick={() => setQuantity((q) => Math.max(1, q - 1))}>−</button>
                 <strong>{quantity}</strong>
-                <button onClick={() => setQuantity((q) => q + 1)}>+</button>
+                <button className="quantity__button" onClick={() => setQuantity((q) => q + 1)}>+</button>
               </div>
             </div>
 
-            <div className="movie-modal-total">
+            <div className="movie-details__total">
               <span>Итого:</span>
-              <strong>{selectedMovie.price * quantity} ₸</strong>
+              <strong className="movie-details__sum">{selectedMovie.price * quantity} ₸</strong>
             </div>
 
-            <button className="confirm-btn" onClick={handleBuy}>
-              🎟 Купить билеты
-            </button>
+            <Button className="w-full" onClick={handleBuy}>🎟 Купить билеты</Button>
           </div>
         )}
       </Modal>

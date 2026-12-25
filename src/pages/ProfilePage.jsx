@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { usePurchases } from '../context/PurchaseContext';
 import Button from '../components/common/Button';
+import Input from '../components/common/Input';
 import Card from '../components/common/Card';
 import { formatPrice } from '../utils/helpers';
 
@@ -10,28 +11,22 @@ export default function ProfilePage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const tabStyle = ({ isActive }) => ({
-    padding: '8px 16px',
-    borderRadius: '6px',
-    textDecoration: 'none',
-    color: '#fff',
-    background: isActive ? '#e50914' : '#2a2a2a',
-    fontWeight: isActive ? 'bold' : 'normal',
-  });
+  const tabClass = ({ isActive }) =>
+    isActive ? 'button button--primary' : 'button button--secondary';
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
-        <h1>Личный кабинет: {user?.name || 'Пользователь'}</h1>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="page__title">Личный кабинет: {user?.name || 'Пользователь'}</h1>
         <Button variant="danger" onClick={() => { logout(); navigate('/login'); }}>
           Выйти
         </Button>
       </div>
 
-      <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
-        <NavLink to="/profile" end style={tabStyle}>Профиль</NavLink>
-        <NavLink to="/profile/orders" style={tabStyle}>Заказы</NavLink>
-        <NavLink to="/profile/settings" style={tabStyle}>Настройки</NavLink>
+      <div className="mb-5 flex flex-wrap gap-3">
+        <NavLink to="/profile" end className={tabClass}>Профиль</NavLink>
+        <NavLink to="/profile/orders" className={tabClass}>Заказы</NavLink>
+        <NavLink to="/profile/settings" className={tabClass}>Настройки</NavLink>
       </div>
 
       <Card>
@@ -44,8 +39,8 @@ export default function ProfilePage() {
 export function ProfileOverview() {
   const { user } = useAuth();
   return (
-    <div>
-      <h3 style={{ marginTop: 0 }}>Данные профиля</h3>
+    <div className="grid gap-3">
+      <h3>Данные профиля</h3>
       <p><strong>Имя:</strong> {user?.name || 'Не указано'}</p>
       <p><strong>Email:</strong> {user?.email || 'Не указан'}</p>
       <p><strong>Город:</strong> {user?.city || 'Алматы'}</p>
@@ -57,17 +52,17 @@ export function ProfileOrders() {
   const { purchases, totalSpent, clearPurchases } = usePurchases();
 
   if (purchases.length === 0) {
-    return <p style={{ color: '#aaa' }}>У вас пока нет оформленных заказов.</p>;
+    return <p className="text-secondary">У вас пока нет оформленных заказов.</p>;
   }
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-        <h3 style={{ margin: 0 }}>История заказов (Всего: {formatPrice(totalSpent)})</h3>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h3>История заказов (Всего: {formatPrice(totalSpent)})</h3>
         <Button variant="secondary" onClick={clearPurchases}>Очистить историю</Button>
       </div>
       {purchases.map((p) => (
-        <div key={p.id} style={{ padding: '12px 0', borderBottom: '1px solid #333', display: 'flex', justifyContent: 'space-between' }}>
+        <div key={p.id} className="flex justify-between gap-3 border-b border-line py-3">
           <span><strong>{p.title}</strong> × {p.quantity} ({p.date})</span>
           <strong>{formatPrice(p.total)}</strong>
         </div>
@@ -81,11 +76,22 @@ export function ProfileSettings() {
   const [name, setName] = useState(user?.name || '');
   const [city, setCity] = useState(user?.city || 'Алматы');
   const [saved, setSaved] = useState(false);
-  return <form onSubmit={e => { e.preventDefault(); if (!name.trim() || !city.trim()) return; login({ ...user, name: name.trim(), city: city.trim() }); setSaved(true); }}>
-    <h3>Настройки аккаунта</h3>
-    <p className="cp-intro">Измените данные учебного профиля.</p>
-    <label>Имя<input required value={name} onChange={e => {setName(e.target.value); setSaved(false);}} /></label>
-    <label>Город<input required value={city} onChange={e => {setCity(e.target.value); setSaved(false);}} /></label>
-    <Button type="submit">Сохранить</Button>{saved && <p role="status">Настройки сохранены</p>}
-  </form>;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!name.trim() || !city.trim()) return;
+    login({ ...user, name: name.trim(), city: city.trim() });
+    setSaved(true);
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <h3 className="mb-2">Настройки аккаунта</h3>
+      <p className="page__intro">Измените данные учебного профиля.</p>
+      <Input label="Имя" required value={name} onChange={(e) => { setName(e.target.value); setSaved(false); }} />
+      <Input label="Город" required value={city} onChange={(e) => { setCity(e.target.value); setSaved(false); }} />
+      <Button type="submit">Сохранить</Button>
+      {saved && <p role="status" className="mt-3 text-green-500">Настройки сохранены</p>}
+    </form>
+  );
 }

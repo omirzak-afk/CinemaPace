@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback } from 'react';
+import { useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchProducts } from '../services/api';
 import { useFetch } from '../hooks/useFetch';
@@ -31,11 +31,11 @@ export default function FavoritesPage() {
 
   return (
     <div>
-      <h1>Избранные товары</h1>
+      <h1 className="page__title">Избранные товары</h1>
       {favoriteProducts.length === 0 && favoriteMovies.length === 0 ? (
         <EmptyState
           message="В избранном пока пусто"
-          action={<Link className="cp-primary" to="/products">Перейти в каталог</Link>}
+          action={<Link className="button button--primary" to="/products">Перейти в каталог</Link>}
         />
       ) : (
         <ProductList
@@ -45,7 +45,24 @@ export default function FavoritesPage() {
           onToggleFavorite={handleToggleFavorite}
         />
       )}
-      {favoriteMovies.length > 0 && <section className="cp-feature"><h2>Избранные фильмы</h2><div className="cp-products">{favoriteMovies.map(movie => <article className="cp-feature-card" key={movie.id}><Link to={`/movie/${movie.id}`}><img src={movie.img} alt={movie.title}/><h3>{movie.title}</h3></Link><Button variant="secondary" onClick={() => toggleFavorite(movie.id)}>Удалить из избранного</Button></article>)}</div></section>}
+      {favoriteMovies.length > 0 && (
+        <section className="section">
+          <h2 className="section__title">Избранные фильмы</h2>
+          <div className="product-grid">
+            {favoriteMovies.map((movie) => (
+              <article className="feature-card" key={movie.id}>
+                <Link to={`/movie/${movie.id}`}>
+                  <img className="feature-card__photo" src={movie.img} alt={movie.title} />
+                </Link>
+                <div className="feature-card__body">
+                  <h3>{movie.title}</h3>
+                  <Button variant="secondary" onClick={() => toggleFavorite(movie.id)}>Удалить из избранного</Button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

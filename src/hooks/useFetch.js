@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
-// Поддерживает URL из старых лабораторных и функции API из Lab 14.
+// Загружает данные. source — функция запроса (получает AbortSignal) или строка с URL.
 export function useFetch(source, dependencies = []) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);

@@ -1,28 +1,22 @@
-export default function TestimonialCard({
-  authorName,
-  authorRole,
-  avatar,
-  text,
-  date,
-}) {
+export default function TestimonialCard({ authorName, authorRole, avatar, text, date }) {
   return (
     <article className="testimonial-card">
-      <div className="testimonial-top">
-        <div className="testimonial-user">
-          <img src={avatar} alt={authorName} className="testimonial-avatar" />
+      <div className="testimonial-card__top">
+        <div className="testimonial-card__user">
+          <img src={avatar} alt={authorName} className="testimonial-card__avatar" />
           <div>
-            <div className="testimonial-name">{authorName}</div>
-            <div className="testimonial-role">{authorRole}</div>
+            <div className="testimonial-card__name">{authorName}</div>
+            <div className="testimonial-card__role">{authorRole}</div>
           </div>
         </div>
-        <div className="testimonial-stars">★★★★★</div>
+        <div className="testimonial-card__stars">★★★★★</div>
       </div>
 
-      <p className="testimonial-text">{text}</p>
+      <p className="testimonial-card__text">{text}</p>
 
-      <div className="testimonial-footer">
+      <div className="testimonial-card__footer">
         <span>{date}</span>
-        <span className="verified-badge">✓ Проверенный отзыв</span>
+        <span className="testimonial-card__verified">✓ Проверенный отзыв</span>
       </div>
     </article>
   );

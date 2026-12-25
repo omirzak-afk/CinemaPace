@@ -1,22 +1,7 @@
-import React from 'react';
-
-export function Footer({ copyrightText, socialLinks = [] }) {
+export default function Footer({ copyrightText }) {
   return (
     <footer className="footer">
-      <div className="container footer-content">
-        <p>{copyrightText}</p>
-        
-        
-        <div className="social-links">
-          {socialLinks?.map((social) => (
-            <a key={social.platform} href={social.url} target="_blank" rel="noreferrer">
-              {social.platform}
-            </a>
-          ))}
-        </div>
-      </div>
+      <p>{copyrightText}</p>
     </footer>
   );
 }
-
-export default Footer;

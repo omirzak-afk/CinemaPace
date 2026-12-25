@@ -4,34 +4,46 @@ import { useCart } from '../../context/CartContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useTheme } from '../../context/ThemeContext';
 
+// NavLink сам сообщает, активна ли ссылка
+const linkClass = ({ isActive }) =>
+  isActive ? 'header__link header__link--active' : 'header__link';
+
 export default function Header() {
   const { isAuthenticated, logout } = useAuth();
   const { totalCount } = useCart();
   const { favoritesCount } = useFavorites();
   const { isDarkMode, toggleTheme } = useTheme();
-  return <header className="cp-header">
-    <div className="cp-nav">
-      <Link to="/" className="cp-logo"><span>▶</span> Cinema<b>Pace</b></Link>
-      <nav aria-label="Магазин" className="cp-links">
-        <NavLink to="/" end>Главная</NavLink>
-        <NavLink to="/products">Магазин</NavLink>
-        <NavLink to="/catalog">Афиша</NavLink>
-        <details className="cp-labs" onClick={e => { if (e.target.closest('a')) e.currentTarget.open = false; }}><summary>Lab 8–13</summary><div>
-          <Link to="/catalog">Lab 8 · Афиша</Link>
-          <Link to="/lab9">Lab 9 · Оптимизация</Link>
-          <Link to="/users">Lab 10 · Пользователи</Link>
-          <Link to="/tasks">Lab 11 · Задачи</Link>
-          <Link to="/patterns">Lab 12 · Паттерны</Link>
-          <Link to="/form-builder">Lab 13 · Конструктор форм</Link>
-          <Link to="/register">Форма регистрации</Link>
-        </div></details>
-      </nav>
-      <nav aria-label="Аккаунт" className="cp-links cp-actions">
-        <NavLink to="/favorites">Избранное ({favoritesCount})</NavLink>
-        <NavLink to="/cart">Корзина ({totalCount})</NavLink>
-        {isAuthenticated ? <><NavLink to="/profile">Профиль</NavLink><button onClick={logout}>Выйти</button></> : <NavLink to="/login">Войти</NavLink>}
-        <button aria-label="Переключить тему" onClick={toggleTheme}>{isDarkMode ? '☀' : '☾'}</button>
-      </nav>
-    </div>
-  </header>;
+
+  return (
+    <header className="header">
+      <div className="header__inner">
+        <Link to="/" className="header__logo">
+          <span className="header__logo-accent">▶</span> Cinema<span className="header__logo-accent">Pace</span>
+        </Link>
+
+        <nav aria-label="Магазин" className="header__nav">
+          <NavLink to="/" end className={linkClass}>Главная</NavLink>
+          <NavLink to="/products" className={linkClass}>Магазин</NavLink>
+          <NavLink to="/catalog" className={linkClass}>Афиша</NavLink>
+          <NavLink to="/hooks-demo" className={linkClass}>Хуки</NavLink>
+        </nav>
+
+        <nav aria-label="Аккаунт" className="header__nav header__nav--account">
+          <NavLink to="/favorites" className={linkClass}>Избранное ({favoritesCount})</NavLink>
+          <NavLink to="/cart" className={linkClass}>Корзина ({totalCount})</NavLink>
+          {isAuthenticated ? (
+            <>
+              <NavLink to="/profile" className={linkClass}>Профиль</NavLink>
+              <button className="header__link" onClick={logout}>Выйти</button>
+            </>
+          ) : (
+            <NavLink to="/login" className={linkClass}>Войти</NavLink>
+          )}
+          <button className="header__link" aria-label="Переключить тему" onClick={toggleTheme}>
+            {isDarkMode ? '☀' : '☾'}
+          </button>
+        </nav>
+      </div>
+    </header>
+  );
 }

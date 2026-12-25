@@ -1,29 +1,17 @@
-import React, { forwardRef, useId } from 'react';
+import { useId } from 'react';
 
-const Input = forwardRef(function Input({ label, error, ...props }, ref) {
+export default function Input({ label, error, ...props }) {
   const id = useId();
   return (
-    <div style={{ marginBottom: '12px' }}>
-      {label && <label htmlFor={id} style={{ display: 'block', marginBottom: '6px', fontSize: '0.9rem' }}>{label}</label>}
+    <div className="field">
+      {label && <label className="field__label" htmlFor={id}>{label}</label>}
       <input
-        ref={ref}
         id={id}
+        className={error ? 'field__input field__input--invalid' : 'field__input'}
         aria-invalid={Boolean(error)}
         {...props}
-        style={{
-          width: '100%',
-          boxSizing: 'border-box',
-          padding: '10px 12px',
-          borderRadius: '6px',
-          border: error ? '1px solid #ff4d4f' : '1px solid #444',
-          background: '#222',
-          color: '#fff',
-          ...props.style,
-        }}
       />
-      {error && <span style={{ color: '#ff6b6b', fontSize: '0.82rem' }}>{error}</span>}
+      {error && <span className="field__error">{error}</span>}
     </div>
   );
-});
-
-export default Input;
+}

@@ -1,6 +1,5 @@
-import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Button from '../components/UI/Button';
+import Button from '../components/common/Button';
 import { initialMovies } from '../data/movies';
 import { useFavorites } from '../context/FavoritesContext';
 
@@ -14,38 +13,28 @@ export default function MoviePage() {
 
   if (!movie) {
     return (
-      <section className="container main-content" style={{ padding: '40px 0', textAlign: 'center' }}>
-        <h2>Фильм не найден 😢</h2>
-        <Button text="← Вернуться в каталог" onClick={() => navigate('/catalog')} />
+      <section className="py-10 text-center">
+        <h1 className="page__title">Фильм не найден</h1>
+        <Button onClick={() => navigate('/catalog')}>← Вернуться в каталог</Button>
       </section>
     );
   }
 
-  const isFav = isFavorite(movie.id);
-
   return (
-    <section className="container main-content" style={{ padding: '40px 0' }}>
-      <Button text="← Назад" onClick={() => navigate(-1)} />
-      
-      <div style={{ display: 'flex', gap: '30px', marginTop: '20px', flexWrap: 'wrap' }}>
-        <img 
-          src={movie.img} 
-          alt={movie.title} 
-          style={{ width: '300px', borderRadius: '12px', objectFit: 'cover' }} 
-        />
-        
-        <div style={{ flex: 1 }}>
-          <h1 style={{ fontSize: '2rem', marginBottom: '10px' }}>{movie.title}</h1>
-          <p style={{ color: '#aaa', marginBottom: '15px' }}>Жанр: {movie.category} | Рейтинг: ⭐ {movie.rating}</p>
-          <p style={{ fontSize: '1.1rem', lineHeight: '1.6', marginBottom: '20px' }}>{movie.desc}</p>
-          <h3 style={{ fontSize: '1.4rem', color: '#e50914', marginBottom: '20px' }}>Цена билета: {movie.price} ₸</h3>
-          
-          <div style={{ display: 'flex', gap: '15px' }}>
-            <Button 
-              text={isFav ? '💔 Из избранного' : '❤️ В избранное'} 
-              onClick={() => toggleFavorite(movie.id)} 
-            />
-          </div>
+    <section>
+      <Button variant="secondary" onClick={() => navigate(-1)}>← Назад</Button>
+
+      <div className="mt-5 flex flex-wrap gap-8">
+        <img src={movie.img} alt={movie.title} className="w-75 rounded-xl object-cover" />
+
+        <div className="min-w-64 flex-1">
+          <h1 className="page__title">{movie.title}</h1>
+          <p className="mb-4 text-secondary">Жанр: {movie.category} | Рейтинг: ⭐ {movie.rating}</p>
+          <p className="mb-5 text-lg">{movie.desc}</p>
+          <p className="mb-5 text-2xl font-bold text-accent">Цена билета: {movie.price} ₸</p>
+          <Button onClick={() => toggleFavorite(movie.id)}>
+            {isFavorite(movie.id) ? '💔 Из избранного' : '❤️ В избранное'}
+          </Button>
         </div>
       </div>
     </section>

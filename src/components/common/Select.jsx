@@ -1,29 +1,16 @@
-import React from 'react';
+import { useId } from 'react';
 
-export default function Select({ label, options = [], value, onChange, ...props }) {
+export default function Select({ label, error, options = [], ...props }) {
+  const id = useId();
   return (
-    <div style={{ marginBottom: '12px' }}>
-      {label && <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.9rem' }}>{label}</label>}
-      <select
-        value={value}
-        onChange={onChange}
-        {...props}
-        style={{
-          width: '100%',
-          boxSizing: 'border-box',
-          padding: '10px 12px',
-          borderRadius: '6px',
-          border: '1px solid #444',
-          background: '#222',
-          color: '#fff',
-        }}
-      >
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
+    <div className="field">
+      {label && <label className="field__label" htmlFor={id}>{label}</label>}
+      <select id={id} className={error ? 'field__input field__input--invalid' : 'field__input'} {...props}>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>{option.label}</option>
         ))}
       </select>
+      {error && <span className="field__error">{error}</span>}
     </div>
   );
 }

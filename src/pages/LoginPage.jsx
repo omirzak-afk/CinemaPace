@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Input from '../components/common/Input';
@@ -18,7 +18,7 @@ export default function LoginPage() {
     e.preventDefault();
     const nextErrors = {};
     if (!validateEmail(email)) nextErrors.email = 'Введите корректный email';
-    if (password.length < 6) nextErrors.password = 'Пароль должен содержать минимум 6 символа';
+    if (password.length < 6) nextErrors.password = 'Пароль должен содержать минимум 6 символов';
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length === 0) {
@@ -32,17 +32,17 @@ export default function LoginPage() {
   };
 
   return (
-    <Card style={{ maxWidth: '440px', margin: '20px auto' }}>
-      <h2 style={{ marginTop: 0 }}>Вход в аккаунт</h2>
-      <p className="cp-intro">Учебный вход: используйте тестовый email и пароль.</p>
+    <Card className="mx-auto my-5 max-w-110">
+      <h1 className="mb-3 text-2xl">Вход в аккаунт</h1>
+      <p className="page__intro">Учебный вход: используйте тестовый email и пароль.</p>
       <form onSubmit={handleSubmit} noValidate>
         <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
         <Input label="Пароль" type="password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
-        <Button type="submit" variant="primary" style={{ width: '100%' }}>Войти</Button>
-      <Button variant="secondary" onClick={() => { setEmail(''); setPassword(''); setErrors({}); }} style={{ width: '100%', marginTop: 10 }}>Сбросить</Button>
+        <Button type="submit" className="w-full">Войти</Button>
+        <Button variant="secondary" className="mt-3 w-full" onClick={() => { setEmail(''); setPassword(''); setErrors({}); }}>Сбросить</Button>
       </form>
-      <p style={{ marginTop: '14px', color: '#aaa', fontSize: '0.9rem' }}>
-        Нет аккаунта? <Link to="/register" style={{ color: '#e50914' }}>Зарегистрироваться</Link>
+      <p className="mt-4 text-sm text-secondary">
+        Нет аккаунта? <Link to="/register" className="font-bold text-accent">Зарегистрироваться</Link>
       </p>
     </Card>
   );

@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback } from 'react';
+import { useMemo, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { fetchProducts } from '../services/api';
 import { useFetch } from '../hooks/useFetch';
@@ -56,10 +56,10 @@ export default function ProductsPage() {
   }, [products, debouncedSearch, category, sort]);
 
   return (
-    <div className="cp-shop">
-      <p className="cp-eyebrow">CINEMAPACE / STORE · LAB 14</p>
-      <h1>Каталог товаров</h1>
-      <p className="cp-intro">Всё для идеального киносеанса — от билетов до любимых снеков.</p>
+    <div>
+      <p className="page__eyebrow">CINEMAPACE / STORE</p>
+      <h1 className="page__title">Каталог товаров</h1>
+      <p className="page__intro">Всё для идеального киносеанса — от билетов до любимых снеков.</p>
       <ProductFilters
         search={search}
         onSearchChange={(val) => updateParam('q', val)}

@@ -5,15 +5,55 @@ import TestimonialCard from '../components/Testimonials/TestimonialCard';
 import { initialTestimonials } from '../data/testimonials';
 
 export default function HomePage() {
-  return <div className="cp-home">
-    <section className="cp-hero">
-      <div><p className="cp-eyebrow">ALMATY · CINEMA EXPERIENCE</p>
-      <h1>Кино начинается<br/> <em>с эмоций.</em></h1>
-      <p>Большой экран, любимые фильмы и всё для идеального вечера. Выбирай билеты, снеки и эксклюзивный мерч.</p>
-      <div className="cp-hero-actions"><Link className="cp-primary" to="/products">Открыть магазин →</Link><Link className="cp-secondary" to="/catalog">Смотреть афишу</Link></div></div>
-      <div className="cp-ticket"><span>CINEMAPACE / VIP</span><strong>IMAX</strong><span>YOUR NEXT GREAT ESCAPE</span><div className="cp-barcode"/><small>ADMIT ONE · PREMIUM EXPERIENCE</small></div>
-    </section>
-    <section className="cp-feature"><p className="cp-eyebrow">ВЫБОР ЗРИТЕЛЕЙ</p><h2>Больше, чем просто кино</h2><div className="cp-products">{FALLBACK_PRODUCTS.slice(0,3).map(p => <Link className="cp-feature-card" key={p.id} to={`/products/${p.id}`}><img src={p.thumbnail} alt=""/><div><small>{p.category}</small><h3>{p.title}</h3><strong>{formatPrice(p.price)} →</strong></div></Link>)}</div></section>
-    <section className="testimonials-section"><h2>Отзывы зрителей</h2><div className="testimonials-grid">{initialTestimonials.map(t => <TestimonialCard key={t.id} {...t}/>)}</div></section>
-  </div>;
+  return (
+    <div>
+      <section className="hero">
+        <div>
+          <p className="page__eyebrow">ALMATY · CINEMA EXPERIENCE</p>
+          <h1 className="hero__title">Кино начинается<br /> <em className="hero__title-accent">с эмоций.</em></h1>
+          <p className="hero__text">
+            Большой экран, любимые фильмы и всё для идеального вечера. Выбирай билеты, снеки и эксклюзивный мерч.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link className="button button--primary" to="/products">Открыть магазин →</Link>
+            <Link className="button button--secondary" to="/catalog">Смотреть афишу</Link>
+          </div>
+        </div>
+
+        <div className="ticket">
+          <span className="ticket__text">CINEMAPACE / VIP</span>
+          <strong className="ticket__title">IMAX</strong>
+          <span className="ticket__text">YOUR NEXT GREAT ESCAPE</span>
+          <div className="ticket__barcode" />
+          <small className="ticket__text">ADMIT ONE · PREMIUM EXPERIENCE</small>
+        </div>
+      </section>
+
+      <section className="section">
+        <p className="page__eyebrow">ВЫБОР ЗРИТЕЛЕЙ</p>
+        <h2 className="section__title">Больше, чем просто кино</h2>
+        <div className="product-grid">
+          {FALLBACK_PRODUCTS.slice(0, 3).map((product) => (
+            <Link className="feature-card" key={product.id} to={`/products/${product.id}`}>
+              <img className="feature-card__photo" src={product.thumbnail} alt="" />
+              <div className="feature-card__body">
+                <small className="feature-card__category">{product.category}</small>
+                <h3>{product.title}</h3>
+                <strong>{formatPrice(product.price)} →</strong>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="testimonials">
+        <h2 className="testimonials__title">Отзывы зрителей</h2>
+        <div className="testimonials__grid">
+          {initialTestimonials.map((testimonial) => (
+            <TestimonialCard key={testimonial.id} {...testimonial} />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
 }

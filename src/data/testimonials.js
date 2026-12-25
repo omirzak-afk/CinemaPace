@@ -1,6 +1,5 @@
 export const initialTestimonials = [
-  { id: 1, authorName: 'Алексей И.', authorRole: 'Киноман', avatar: 'https://i.pravatar.cc/100?img=12', text: 'Очень удобный сайт! Быстро нашёл нужный фильм...', date: '01.10.2026' },
-    {
+  {
     id: 1,
     authorName: 'Алексей И.',
     authorRole: 'Киноман',

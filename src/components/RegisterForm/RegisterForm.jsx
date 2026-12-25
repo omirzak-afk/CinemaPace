@@ -1,20 +1,22 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Link } from 'react-router-dom';
 import { validateEmail } from '../../utils/helpers';
-import { useTheme } from '../../context/ThemeContext'; // Переключение темы
+import Input from '../common/Input';
+import Select from '../common/Select';
+import Button from '../common/Button';
+import Card from '../common/Card';
 
 const SKILLS_OPTIONS = ['Фантастика', 'Боевики', 'Драмы', 'Комедии'];
+const COUNTRY_OPTIONS = [
+  { value: '', label: 'Выберите страну' },
+  { value: 'Казахстан', label: 'Казахстан' },
+  { value: 'Германия', label: 'Германия' },
+  { value: 'США', label: 'США' },
+];
 
 export default function RegisterForm() {
-  const { isDarkMode } = useTheme();
   const { login } = useAuth();
-
-  // Динамические цвета под тему
-  const textColor = isDarkMode ? '#ffffff' : '#111111';
-  const labelColor = isDarkMode ? '#dddddd' : '#333333';
-  const inputBg = isDarkMode ? '#222222' : '#ffffff';
-  const inputBorder = isDarkMode ? '#444444' : '#cccccc';
 
   const [formData, setFormData] = useState({
     name: '',
@@ -101,139 +103,60 @@ export default function RegisterForm() {
   };
 
   return (
-    <div style={{ maxWidth: '600px', margin: '30px auto', padding: '20px', color: textColor }}>
-      <h2 style={{ marginBottom: '20px', color: textColor }}>Регистрация пользователя</h2>
+    <div className="mx-auto my-8 max-w-150">
+      <h1 className="page__title">Регистрация</h1>
 
       {isSubmitted && (
-        <div style={{ padding: '15px', backgroundColor: '#2e7d32', color: '#fff', borderRadius: '6px', marginBottom: '20px' }}>
-          Форма успешно отправлена. <Link to="/profile">Открыть профиль</Link>
-        </div>
+        <p role="status" className="mb-5 rounded-lg bg-green-800 p-4 text-white">
+          Форма успешно отправлена. <Link className="font-bold underline" to="/profile">Открыть профиль</Link>
+        </p>
       )}
 
       <form onSubmit={handleSubmit} noValidate>
-        {/* Имя */}
-        <div style={{ marginBottom: '15px' }}>
-          <label style={{ color: labelColor }}>Имя *</label>
-          <input
-            type="text"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            style={{ width: '100%', padding: '8px', marginTop: '5px', background: inputBg, color: textColor, border: `1px solid ${inputBorder}`, borderRadius: '4px' }}
-          />
-          {errors.name && <span style={{ color: '#ff4d4d', fontSize: '14px', display: 'block', marginTop: '4px' }}>{errors.name}</span>}
-        </div>
+        <Input label="Имя *" name="name" value={formData.name} onChange={handleChange} error={errors.name} />
+        <Input label="Email *" type="email" name="email" value={formData.email} onChange={handleChange} error={errors.email} />
+        <Input label="Пароль *" type="password" name="password" value={formData.password} onChange={handleChange} error={errors.password} />
+        <Input label="Возраст *" type="number" name="age" value={formData.age} onChange={handleChange} error={errors.age} />
+        <Select label="Страна *" name="country" value={formData.country} onChange={handleChange} options={COUNTRY_OPTIONS} error={errors.country} />
 
-        {/* Email */}
-        <div style={{ marginBottom: '15px' }}>
-          <label style={{ color: labelColor }}>Email *</label>
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            style={{ width: '100%', padding: '8px', marginTop: '5px', background: inputBg, color: textColor, border: `1px solid ${inputBorder}`, borderRadius: '4px' }}
-          />
-          {errors.email && <span style={{ color: '#ff4d4d', fontSize: '14px', display: 'block', marginTop: '4px' }}>{errors.email}</span>}
-        </div>
-
-        {/* Пароль */}
-        <div style={{ marginBottom: '15px' }}>
-          <label style={{ color: labelColor }}>Пароль *</label>
-          <input
-            type="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            style={{ width: '100%', padding: '8px', marginTop: '5px', background: inputBg, color: textColor, border: `1px solid ${inputBorder}`, borderRadius: '4px' }}
-          />
-          {errors.password && <span style={{ color: '#ff4d4d', fontSize: '14px', display: 'block', marginTop: '4px' }}>{errors.password}</span>}
-        </div>
-
-        {/* Возраст */}
-        <div style={{ marginBottom: '15px' }}>
-          <label style={{ color: labelColor }}>Возраст *</label>
-          <input
-            type="number"
-            name="age"
-            value={formData.age}
-            onChange={handleChange}
-            style={{ width: '100%', padding: '8px', marginTop: '5px', background: inputBg, color: textColor, border: `1px solid ${inputBorder}`, borderRadius: '4px' }}
-          />
-          {errors.age && <span style={{ color: '#ff4d4d', fontSize: '14px', display: 'block', marginTop: '4px' }}>{errors.age}</span>}
-        </div>
-
-        {/* Страна */}
-        <div style={{ marginBottom: '15px' }}>
-          <label style={{ color: labelColor }}>Страна *</label>
-          <select
-            name="country"
-            value={formData.country}
-            onChange={handleChange}
-            style={{ width: '100%', padding: '8px', marginTop: '5px', background: inputBg, color: textColor, border: `1px solid ${inputBorder}`, borderRadius: '4px' }}
-          >
-            <option value="">-- Выберите страну --</option>
-            <option value="Казахстан">Казахстан</option>
-            <option value="Германия">Германия</option>
-            <option value="США">США</option>
-          </select>
-          {errors.country && <span style={{ color: '#ff4d4d', fontSize: '14px', display: 'block', marginTop: '4px' }}>{errors.country}</span>}
-        </div>
-
-        {/* Пол */}
-        <div style={{ marginBottom: '15px' }}>
-          <label style={{ color: labelColor }}>Пол *</label>
-          <div style={{ display: 'flex', gap: '20px', marginTop: '5px' }}>
-            <label style={{ color: labelColor }}>
-              <input type="radio" name="gender" value="Мужской" checked={formData.gender === 'Мужской'} onChange={handleChange} /> Мужской
-            </label>
-            <label style={{ color: labelColor }}>
-              <input type="radio" name="gender" value="Женский" checked={formData.gender === 'Женский'} onChange={handleChange} /> Женский
-            </label>
+        <fieldset className="field border-0">
+          <legend className="field__label">Пол *</legend>
+          <div className="flex gap-5">
+            {['Мужской', 'Женский'].map((gender) => (
+              <label key={gender}>
+                <input type="radio" name="gender" value={gender} checked={formData.gender === gender} onChange={handleChange} /> {gender}
+              </label>
+            ))}
           </div>
-          {errors.gender && <span style={{ color: '#ff4d4d', fontSize: '14px', display: 'block', marginTop: '4px' }}>{errors.gender}</span>}
-        </div>
+          {errors.gender && <span className="field__error">{errors.gender}</span>}
+        </fieldset>
 
-        {/* Жанры */}
-        <div style={{ marginBottom: '15px' }}>
-          <label style={{ color: labelColor }}>Предпочитаемые жанры *</label>
-          <div style={{ display: 'flex', gap: '15px', marginTop: '5px', flexWrap: 'wrap' }}>
+        <fieldset className="field border-0">
+          <legend className="field__label">Предпочитаемые жанры *</legend>
+          <div className="flex flex-wrap gap-4">
             {SKILLS_OPTIONS.map((skill) => (
-              <label key={skill} style={{ color: labelColor }}>
+              <label key={skill}>
                 <input type="checkbox" name="skills" value={skill} checked={formData.skills.includes(skill)} onChange={handleChange} /> {skill}
               </label>
             ))}
           </div>
-          {errors.skills && <span style={{ color: '#ff4d4d', fontSize: '14px', display: 'block', marginTop: '4px' }}>{errors.skills}</span>}
+          {errors.skills && <span className="field__error">{errors.skills}</span>}
+        </fieldset>
+
+        <div className="field">
+          <label className="field__label" htmlFor="about">О себе</label>
+          <textarea id="about" className="field__input" name="about" rows="4" value={formData.about} onChange={handleChange} />
         </div>
 
-        {/* О себе */}
-        <div style={{ marginBottom: '15px' }}>
-          <label style={{ color: labelColor }}>О себе</label>
-          <textarea
-            name="about"
-            rows="4"
-            value={formData.about}
-            onChange={handleChange}
-            style={{ width: '100%', padding: '8px', marginTop: '5px', background: inputBg, color: textColor, border: `1px solid ${inputBorder}`, borderRadius: '4px' }}
-          />
-        </div>
-
-        {/* Кнопки */}
-        <div style={{ display: 'flex', gap: '15px', marginTop: '20px' }}>
-          <button type="submit" style={{ padding: '10px 20px', cursor: 'pointer', background: '#e50914', color: '#fff', border: 'none', borderRadius: '4px' }}>
-            Отправить
-          </button>
-          <button type="button" onClick={handleReset} style={{ padding: '10px 20px', cursor: 'pointer', background: '#555', color: '#fff', border: 'none', borderRadius: '4px' }}>
-            {isSubmitted ? 'Очистить форму' : 'Сбросить'}
-          </button>
+        <div className="mt-5 flex gap-4">
+          <Button type="submit">Отправить</Button>
+          <Button variant="secondary" onClick={handleReset}>{isSubmitted ? 'Очистить форму' : 'Сбросить'}</Button>
         </div>
       </form>
 
-      {/* Результаты */}
       {isSubmitted && submittedData && (
-        <div style={{ marginTop: '30px', padding: '20px', border: `1px solid ${inputBorder}`, borderRadius: '8px', background: inputBg, color: textColor }}>
-          <h3>Данные пользователя:</h3>
+        <Card className="mt-8 grid gap-2">
+          <h2 className="text-xl">Данные пользователя</h2>
           <p><strong>Имя:</strong> {submittedData.name}</p>
           <p><strong>Email:</strong> {submittedData.email}</p>
           <p><strong>Возраст:</strong> {submittedData.age}</p>
@@ -241,7 +164,7 @@ export default function RegisterForm() {
           <p><strong>Пол:</strong> {submittedData.gender}</p>
           <p><strong>Жанры:</strong> {submittedData.skills.join(', ')}</p>
           {submittedData.about && <p><strong>О себе:</strong> {submittedData.about}</p>}
-        </div>
+        </Card>
       )}
     </div>
   );

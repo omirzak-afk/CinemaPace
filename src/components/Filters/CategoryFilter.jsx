@@ -1,17 +1,17 @@
-export default function CategoryFilter({
-  categories,
-  selectedCategory,
-  onSelectCategory,
-}) {
+export default function CategoryFilter({ categories, selectedCategory, onSelectCategory }) {
   return (
     <div className="category-filter">
-      {categories.map((cat) => (
+      {categories.map((category) => (
         <button
-          key={cat}
-          className={`cat-btn ${cat === selectedCategory ? 'active' : ''}`}
-          onClick={() => onSelectCategory(cat)}
+          key={category}
+          className={
+            category === selectedCategory
+              ? 'category-filter__button category-filter__button--active'
+              : 'category-filter__button'
+          }
+          onClick={() => onSelectCategory(category)}
         >
-          {cat === 'All' ? 'Все жанры' : cat}
+          {category === 'All' ? 'Все жанры' : category}
         </button>
       ))}
     </div>

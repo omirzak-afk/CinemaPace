@@ -5,7 +5,7 @@ import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
 import App from '../App';
 import { FALLBACK_PRODUCTS, LOCAL_PRODUCTS } from '../services/api';
 const renderAt = path => render(<App Router={MemoryRouter} routerProps={{ initialEntries: [path] }} />);
-describe('Lab 14 · CinemaPace integration', () => {
+describe('CinemaPace: основные сценарии', () => {
   beforeEach(() => { localStorage.clear(); vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Offline'))); });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
   it('renders the fallback catalogue', async () => {
