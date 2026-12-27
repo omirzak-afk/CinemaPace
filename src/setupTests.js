@@ -1,5 +1,8 @@
 import '@testing-library/jest-dom';
 
+// В тестах нет настоящей прокрутки страницы
+window.scrollTo = () => {};
+
 // В Node 25 и новее встроенный localStorage мешает тестам,
 // поэтому для тестов создаём простое хранилище в памяти.
 const data = new Map();

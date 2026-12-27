@@ -6,6 +6,7 @@ import { useFavorites } from '../context/FavoritesContext';
 import { useCart } from '../context/CartContext';
 import ProductList from '../components/product/ProductList';
 import { Loader, EmptyState } from '../components/common/StatusBlocks';
+import PosterCard from '../components/movie/PosterCard';
 import Button from '../components/common/Button';
 import { initialMovies } from '../data/movies';
 
@@ -31,7 +32,7 @@ export default function FavoritesPage() {
 
   return (
     <div>
-      <h1 className="page__title">Избранные товары</h1>
+      <h1 className="page__title">Избранное</h1>
       {favoriteProducts.length === 0 && favoriteMovies.length === 0 ? (
         <EmptyState
           message="В избранном пока пусто"
@@ -48,17 +49,12 @@ export default function FavoritesPage() {
       {favoriteMovies.length > 0 && (
         <section className="section">
           <h2 className="section__title">Избранные фильмы</h2>
-          <div className="product-grid">
+          <div className="movie-grid">
             {favoriteMovies.map((movie) => (
-              <article className="feature-card" key={movie.id}>
-                <Link to={`/movie/${movie.id}`}>
-                  <img className="feature-card__photo" src={movie.img} alt={movie.title} />
-                </Link>
-                <div className="feature-card__body">
-                  <h3>{movie.title}</h3>
-                  <Button variant="secondary" onClick={() => toggleFavorite(movie.id)}>Удалить из избранного</Button>
-                </div>
-              </article>
+              <div className="grid gap-3" key={movie.id}>
+                <PosterCard movie={movie} />
+                <Button variant="secondary" onClick={() => toggleFavorite(movie.id)}>Удалить</Button>
+              </div>
             ))}
           </div>
         </section>

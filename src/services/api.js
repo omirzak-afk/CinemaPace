@@ -72,8 +72,8 @@ export const FALLBACK_PRODUCTS = [
 // Только явно разрешённые позиции кинобара из внешнего API.
 const ALLOWED_API_PRODUCTS = {
   'potato chips': { title: 'Картофельные чипсы', category: 'Снеки и бары', price: 900 },
-  'juice': { title: 'Фруктовый сок', category: 'Напитки', price: 800 },
-  'ice cream': { title: 'Мороженое', category: 'Снеки и бары', price: 1200 },
+  'juice': { title: 'Фруктовый сок', category: 'Напитки', price: 800, photo: 'juice' },
+  'ice cream': { title: 'Мороженое', category: 'Снеки и бары', price: 1200, photo: 'ice-cream' },
   'soft drink': { title: 'Газированный напиток', category: 'Напитки', price: 850 },
 };
 const extra = [
@@ -81,8 +81,8 @@ const extra = [
   ['8', 'Билет 3D', 'Билеты', 3000, 'Билет на сеанс в формате 3D.', 'ticket'],
   ['9', 'Карамельный попкорн XL', 'Снеки и бары', 1800, 'Большая порция сладкого попкорна.', 'popcorn'],
   ['10', 'Coca-Cola 0,5 л', 'Напитки', 900, 'Охлаждённый напиток к киносеансу.', 'drink'],
-  ['11', 'Комбо для двоих', 'Комбо', 3900, 'Два напитка и две порции попкорна.', 'combo'],
-  ['12', 'Семейное комбо', 'Комбо', 5900, 'Четыре напитка и большой попкорн для всей семьи.', 'combo'],
+  ['11', 'Комбо для двоих', 'Комбо', 3900, 'Два напитка и две порции попкорна.', 'combo-two'],
+  ['12', 'Семейное комбо', 'Комбо', 5900, 'Четыре напитка и большой попкорн для всей семьи.', 'combo-family'],
   ['13', 'Футболка CinemaPace', 'Мерч', 6900, 'Фирменная футболка для любителей кино.', 'shirt'],
   ['14', 'CinemaPass на месяц', 'Подписки', 3990, 'Месячная подписка на скидки и специальные предложения.', 'pass'],
   ['15', 'Подарочная карта 10 000 ₸', 'Сертификаты', 10000, 'Подарочная карта на билеты и кинобар.', 'gift'],
@@ -95,9 +95,11 @@ function normalize(item) {
   if (!item || !Number.isInteger(item.id) || item.category !== 'groceries' || typeof item.title !== 'string') return null;
   const approved = ALLOWED_API_PRODUCTS[item.title.trim().toLowerCase()];
   if (!approved) return null;
-  return { ...approved, id: `api-${item.id}`, name: approved.title,
+  return { title: approved.title, category: approved.category, price: approved.price, id: `api-${item.id}`, name: approved.title,
     description: 'Тематический товар кинобара CinemaPace.', rating: Number.isFinite(item.rating) ? item.rating : 0,
-    thumbnail: item.thumbnail || `${import.meta.env?.BASE_URL || '/'}products/drink.webp`, brand: 'CinemaBar' };
+    // для некоторых товаров берём своё фото вместо фото из API
+    thumbnail: approved.photo ? `${import.meta.env?.BASE_URL || '/'}products/${approved.photo}.webp` : item.thumbnail,
+    brand: 'CinemaBar' };
 }
 async function request(path, signal) {
   const controller = new AbortController();

@@ -1,15 +1,17 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import Card from '../components/Card/Card';
 import CategoryFilter from '../components/Filters/CategoryFilter';
 import Button from '../components/common/Button';
-import { Loader } from '../components/common/StatusBlocks';
+import { EmptyState, Loader } from '../components/common/StatusBlocks';
+import MovieSpecs from '../components/movie/MovieSpecs';
 import Modal from '../components/UI/Modal';
 import { useFavorites } from '../context/FavoritesContext';
 import { usePurchases } from '../context/PurchaseContext';
 import { useDebounce } from '../hooks/useDebounce';
+import { useDiscountTimer } from '../hooks/useDiscountTimer';
+import { formatTime } from '../utils/helpers';
 import { initialMovies } from '../data/movies';
-
-const DIRECTORS = ['Кристофер Нолан', 'Квентин Тарантино', 'Дэвид Финчер', 'Стивен Спилберг', 'Джеймс Кэмерон'];
 
 export default function CatalogPage() {
   const { favorites, toggleFavorite } = useFavorites();
@@ -25,7 +27,7 @@ export default function CatalogPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [quantity, setQuantity] = useState(1);
-  const [discountTime, setDiscountTime] = useState(600);
+  const discountTime = useDiscountTimer();
   const [toastMessage, setToastMessage] = useState(null);
   const [scrollProgress, setScrollProgress] = useState(0);
 
@@ -45,13 +47,6 @@ export default function CatalogPage() {
         ? `${selectedCategory} | CinemaPace`
         : 'Каталог | CinemaPace';
   }, [selectedCategory]);
-
-  // Таймер акции
-  useEffect(() => {
-    if (discountTime <= 0) return;
-    const interval = setInterval(() => setDiscountTime((p) => p - 1), 1000);
-    return () => clearInterval(interval);
-  }, [discountTime]);
 
   // Scroll to top при смене страницы
   useEffect(() => {
@@ -87,7 +82,7 @@ export default function CatalogPage() {
 
   const showToast = (msg) => setToastMessage(msg);
 
-  const itemsPerPage = 3;
+  const itemsPerPage = 10; // два ряда по 5 фильмов
 
   const filtered = movies
     .filter((m) => {
@@ -108,23 +103,11 @@ export default function CatalogPage() {
     currentPage * itemsPerPage
   );
 
-  const formatTime = (s) =>
-    `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-
   const handleBuy = () => {
     addPurchase(selectedMovie, quantity);
     showToast(`Куплено ${quantity} билет(ов) на "${selectedMovie.title}"!`);
     setIsModalOpen(false);
   };
-
-  const specs = selectedMovie
-    ? [
-        { label: 'Режиссёр', value: DIRECTORS[selectedMovie.id % 5] },
-        { label: 'Жанр', value: selectedMovie.category },
-        { label: 'Год', value: 2010 + (selectedMovie.id % 15) },
-        { label: 'Длительность', value: `${90 + ((selectedMovie.id * 7) % 90)} мин` },
-      ]
-    : [];
 
   return (
     <>
@@ -139,12 +122,13 @@ export default function CatalogPage() {
 
       <h1 className="page__title">Афиша</h1>
       <p className="mb-6 rounded-lg border border-line bg-card p-3 text-center text-sm">
-        🔥 Скидка 20%! До конца: <strong>{formatTime(discountTime)}</strong>
+        🔥 Скидка 20% сегодня! До конца: <strong>{formatTime(discountTime)}</strong>
       </p>
 
       <div className="search-panel">
         <input
           className="search-panel__input"
+          aria-label="Поиск фильма"
           placeholder="Поиск фильма..."
           value={searchQuery}
           onChange={(e) => {
@@ -175,6 +159,8 @@ export default function CatalogPage() {
 
       {isLoading ? (
         <Loader text="🎬 Загрузка каталога фильмов..." />
+      ) : filtered.length === 0 ? (
+        <EmptyState message="Фильмы не найдены. Попробуйте другой запрос или жанр." />
       ) : (
         <div className="movie-grid">
           {currentMovies.map((movie) => (
@@ -225,22 +211,15 @@ export default function CatalogPage() {
                 <div className="movie-details__meta">
                   ⭐ <strong className="movie-details__rating">{selectedMovie.rating}</strong>
                   <span>•</span>
-                  <span>{2010 + (selectedMovie.id % 15)}</span>
+                  <span>{selectedMovie.year}</span>
                   <span>•</span>
-                  <span>{90 + ((selectedMovie.id * 7) % 90)} мин</span>
+                  <span>{selectedMovie.duration} мин</span>
                 </div>
                 <p className="movie-details__text">{selectedMovie.desc}</p>
               </div>
             </div>
 
-            <div className="movie-details__specs">
-              {specs.map((spec) => (
-                <div className="movie-details__spec" key={spec.label}>
-                  <span className="movie-details__label">{spec.label}</span>
-                  <span className="movie-details__value">{spec.value}</span>
-                </div>
-              ))}
-            </div>
+            <MovieSpecs movie={selectedMovie} />
 
             <div className="movie-details__order">
               <div>
@@ -264,6 +243,7 @@ export default function CatalogPage() {
             </div>
 
             <Button className="w-full" onClick={handleBuy}>🎟 Купить билеты</Button>
+            <Link className="button button--secondary" to={`/movie/${selectedMovie.id}`}>Страница фильма</Link>
           </div>
         )}
       </Modal>

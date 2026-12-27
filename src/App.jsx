@@ -22,13 +22,16 @@ import ProductsPage from './pages/ProductsPage';
 import NotFoundPage from './pages/NotFoundPage';
 import HooksDemoPage from './pages/HooksDemoPage';
 
+// Настройки новой версии роутера: убирают предупреждения в консоли
+const routerFuture = { v7_startTransition: true, v7_relativeSplatPath: true };
+
 export default function App({ Router = BrowserRouter, routerProps = {} }) {
   return (
     <ThemeProvider>
       <AuthProvider>
         <FavoritesProvider>
           <CartProvider>
-            <Router {...routerProps}>
+            <Router future={routerFuture} {...routerProps}>
               <PurchaseProvider>
                 <Routes>
                   <Route element={<MainLayout />}>
