@@ -87,7 +87,7 @@ export function ProfileSettings() {
   return (
     <form onSubmit={handleSubmit}>
       <h3 className="mb-2">Настройки аккаунта</h3>
-      <p className="page__intro">Измените данные учебного профиля.</p>
+      <p className="page__intro">Измените данные профиля.</p>
       <Input label="Имя" required value={name} onChange={(e) => { setName(e.target.value); setSaved(false); }} />
       <Input label="Город" required value={city} onChange={(e) => { setCity(e.target.value); setSaved(false); }} />
       <Button type="submit">Сохранить</Button>
